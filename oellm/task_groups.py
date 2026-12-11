@@ -215,6 +215,13 @@ def _resolve_task_languages(name: str, subset: str | None) -> list[str]:
             ]
             if langs:
                 return [lang for lang in langs if lang]
+    # Multi-Zebra-style HF config names such as ``dataset_fo_hus_2x3_5rh``
+    if subset:
+        m = re.match(r"^dataset_([a-z]{2})_", subset)
+        if m:
+            lang = _canonical_language(m.group(1))
+            if lang:
+                return [lang]
     # lighteval-style ``benchmark:lang`` names (e.g. ``gpqa_diamond:fi``), whose
     # subset is an HF config name such as ``gpqa_diamond`` or ``default``.
     m = re.search(r":([a-z]{2,3})$", name)
@@ -237,6 +244,7 @@ def _resolve_task_languages(name: str, subset: str | None) -> list[str]:
 class DatasetSpec:
     repo_id: str
     subset: str | None = None
+    revision: str | None = None
 
 
 @dataclass
@@ -245,6 +253,7 @@ class _Task:
     n_shots: list[int] | None = None
     dataset: str | None = None
     subset: str | None = None
+    dataset_revision: str | None = None
     suite: str | None = None
     languages: list[str] = field(default_factory=list)
     # The list of marked documents the task runs without (decontaminated.py).
@@ -259,6 +268,7 @@ class TaskGroup:
     description: str
     n_shots: list[int] | None = None
     dataset: str | None = None
+    dataset_revision: str | None = None
     decontaminated: str | None = None
 
     def __post_init__(self):
@@ -272,6 +282,8 @@ class TaskGroup:
                 )
             if task.dataset is None and self.dataset is not None:
                 task.dataset = self.dataset
+            if task.dataset_revision is None and self.dataset_revision is not None:
+                task.dataset_revision = self.dataset_revision
 
     @classmethod
     def from_dict(cls, name: str, data: dict) -> "TaskGroup":
@@ -281,12 +293,16 @@ class TaskGroup:
             task_n_shots = task_data.get("n_shots")
             task_dataset = task_data.get("dataset")
             task_subset = task_data.get("subset", data.get("subset"))
+            task_revision = task_data.get(
+                "dataset_revision", data.get("dataset_revision")
+            )
             tasks.append(
                 _Task(
                     name=task_name,
                     n_shots=task_n_shots,
                     dataset=task_dataset,
                     subset=task_subset,
+                    dataset_revision=task_revision,
                     suite=task_data.get("suite"),
                     languages=_resolve_task_languages(task_name, task_subset),
                 )
@@ -299,6 +315,7 @@ class TaskGroup:
             description=data["description"],
             n_shots=data.get("n_shots"),
             dataset=data.get("dataset"),
+            dataset_revision=data.get("dataset_revision"),
             decontaminated=data.get("decontaminated"),
         )
 
@@ -656,22 +673,22 @@ def _extract_flores_subsets(task_name: str) -> list[str]:
 
 def _collect_dataset_specs(group_names: Iterable[str]) -> list[DatasetSpec]:
     specs: list[DatasetSpec] = []
-    seen: set[tuple[str, str | None]] = set()
+    seen: set[tuple[str, str | None, str | None]] = set()
 
-    def add_spec(dataset: str | None, subset: str | None):
+    def add_spec(dataset: str | None, subset: str | None, revision: str | None = None):
         if dataset is None:
             return
-        key = (dataset, subset)
+        key = (dataset, subset, revision)
         if key not in seen:
             seen.add(key)
-            specs.append(DatasetSpec(repo_id=dataset, subset=subset))
+            specs.append(DatasetSpec(repo_id=dataset, subset=subset, revision=revision))
 
     for _suite, t in _select_tasks(group_names):
         if t.dataset == "facebook/flores" and not t.subset:
             for lang in _extract_flores_subsets(t.name):
-                add_spec(t.dataset, lang)
+                add_spec(t.dataset, lang, t.dataset_revision)
         else:
-            add_spec(t.dataset, t.subset)
+            add_spec(t.dataset, t.subset, t.dataset_revision)
 
     return specs
 
@@ -691,12 +708,20 @@ def _build_task_dataset_map() -> dict[str, list[DatasetSpec]]:
                 if t.dataset and t.name not in task_map:
                     if t.dataset == "facebook/flores" and not t.subset:
                         task_map[t.name] = [
-                            DatasetSpec(repo_id=t.dataset, subset=lang)
+                            DatasetSpec(
+                                repo_id=t.dataset,
+                                subset=lang,
+                                revision=t.dataset_revision,
+                            )
                             for lang in _extract_flores_subsets(t.name)
                         ]
                     else:
                         task_map[t.name] = [
-                            DatasetSpec(repo_id=t.dataset, subset=t.subset)
+                            DatasetSpec(
+                                repo_id=t.dataset,
+                                subset=t.subset,
+                                revision=t.dataset_revision,
+                            )
                         ]
 
     return task_map
@@ -707,7 +732,7 @@ def _lookup_dataset_specs_for_tasks(task_names: Iterable[str]) -> list[DatasetSp
     task_map = _build_task_dataset_map()
 
     specs: list[DatasetSpec] = []
-    seen: set[tuple[str, str | None]] = set()
+    seen: set[tuple[str, str | None, str | None]] = set()
 
     for task_name in task_names:
         task_name = str(task_name).strip()
@@ -715,7 +740,7 @@ def _lookup_dataset_specs_for_tasks(task_names: Iterable[str]) -> list[DatasetSp
             continue
         task_specs = task_map.get(task_name, [])
         for spec in task_specs:
-            key = (spec.repo_id, spec.subset)
+            key = (spec.repo_id, spec.subset, spec.revision)
             if key not in seen:
                 seen.add(key)
                 specs.append(spec)

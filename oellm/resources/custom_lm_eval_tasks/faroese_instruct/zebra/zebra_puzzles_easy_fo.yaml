@@ -1,0 +1,3 @@
+include: _zebra_fao_base.yaml
+task: zebra_puzzles_easy_fo
+dataset_name: dataset_fo_hus_2x3_5rh

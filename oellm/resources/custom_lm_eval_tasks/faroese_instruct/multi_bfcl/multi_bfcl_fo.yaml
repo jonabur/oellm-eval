@@ -1,0 +1,30 @@
+# Faroese tool calling evaluation (syvai/multi-bfcl, subset fo; gated-manual).
+# Uses official-BFCL-aligned AST validation (rejects invented arguments, checks
+# supplied optional arguments, and strips markdown code fences).
+task: multi_bfcl_fo
+tag:
+  - faroese_instruct
+custom_dataset: !function utils.load_multi_bfcl
+output_type: generate_until
+validation_split: validation
+test_split: test
+num_fewshot: 0
+doc_to_text: !function utils.doc_to_text
+doc_to_target: "{{target_text}}"
+generation_kwargs:
+  until: []
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 512
+process_results: !function utils.process_results
+metric_list:
+  - metric: tool_calling_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: json_valid_rate
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0
+  dataset_path: syvai/multi-bfcl
+  dataset_name: fo

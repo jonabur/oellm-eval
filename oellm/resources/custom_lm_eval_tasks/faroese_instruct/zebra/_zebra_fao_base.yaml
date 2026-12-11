@@ -1,0 +1,27 @@
+# Shared base config for Faroese Zebra logic puzzles (alexandrainst/multi-zebra-logic).
+tag:
+  - faroese_instruct
+  - zebra_fo
+dataset_path: alexandrainst/multi-zebra-logic
+output_type: generate_until
+training_split: train
+validation_split: val
+test_split: test
+num_fewshot: 0
+doc_to_text: !function utils.doc_to_text
+doc_to_target: !function utils.doc_to_target
+generation_kwargs:
+  until: []
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 4096
+process_results: !function utils.process_results
+metric_list:
+  - metric: puzzle_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: cell_acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

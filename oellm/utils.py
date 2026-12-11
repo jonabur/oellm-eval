@@ -398,15 +398,19 @@ def _pre_download_datasets_from_specs(
             label = f"{spec.repo_id}" + (f"/{spec.subset}" if spec.subset else "")
             status.update(f"Downloading '{label}' ({idx}/{len(specs_list)})")
 
+            load_kwargs = dict(dataset_kwargs)
+            if getattr(spec, "revision", None):
+                load_kwargs["revision"] = spec.revision
+
             try:
                 load_dataset(
                     spec.repo_id,
                     name=spec.subset,
-                    **dataset_kwargs,
+                    **load_kwargs,
                 )
             except ValueError as e:
                 if "Config name is missing" in str(e) and spec.subset is None:
-                    configs = get_dataset_config_names(spec.repo_id, **dataset_kwargs)
+                    configs = get_dataset_config_names(spec.repo_id, **load_kwargs)
                     logging.info(
                         f"Dataset '{spec.repo_id}' requires config. "
                         f"Downloading all {len(configs)} configs."
@@ -418,7 +422,7 @@ def _pre_download_datasets_from_specs(
                         load_dataset(
                             spec.repo_id,
                             name=cfg,
-                            **dataset_kwargs,
+                            **load_kwargs,
                         )
                     continue
                 if "Feature type" in str(e) and "not found" in str(e):

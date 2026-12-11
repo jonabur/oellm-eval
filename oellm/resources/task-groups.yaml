@@ -1171,6 +1171,35 @@ task_groups:
         dataset: facebook/flores
         subset: fao_Latn
 
+  faroese-instruct:
+    description: >-
+      Faroese instruction-following / SFT suite (lm-eval-harness, 0-shot):
+      MultiIFEval-fo, ZebraPuzzles Easy & Hard-fo, FoNE JSON NER, and
+      MultiBFCL-fo tool calling. Intended for chat/instruct models.
+    suite: lm-eval-harness
+    n_shots: [0]
+    tasks:
+      - task: multi_ifeval_fo
+        metric: prompt_level_strict_acc
+        dataset: alexandrainst/multi-ifeval
+        subset: fo
+      - task: zebra_puzzles_easy_fo
+        metric: puzzle_acc
+        dataset: alexandrainst/multi-zebra-logic
+        subset: dataset_fo_hus_2x3_5rh
+      - task: zebra_puzzles_hard_fo
+        metric: puzzle_acc
+        dataset: alexandrainst/multi-zebra-logic
+        subset: dataset_fo_hus_4x5_5rh
+      - task: fone_fo
+        metric: micro_f1_no_misc
+        dataset: vesteinn/sosialurin-faroese-ner
+        dataset_revision: refs/convert/parquet
+      - task: multi_bfcl_fo
+        metric: tool_calling_acc
+        dataset: syvai/multi-bfcl
+        subset: fo
+
 super_groups:
   faroese:
     description: "Faroese base/CPT evaluation suite (understanding, math, translation, and BPB)."

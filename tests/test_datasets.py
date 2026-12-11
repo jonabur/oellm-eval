@@ -25,24 +25,24 @@ def collect_all_dataset_specs() -> list[DatasetSpec]:
     parsed = _parse_task_groups(all_group_names)
 
     specs: list[DatasetSpec] = []
-    seen: set[tuple[str, str | None]] = set()
+    seen: set[tuple[str, str | None, str | None]] = set()
 
-    def add_spec(dataset: str | None, subset: str | None):
+    def add_spec(dataset: str | None, subset: str | None, revision: str | None = None):
         if dataset is None:
             return
-        key = (dataset, subset)
+        key = (dataset, subset, revision)
         if key not in seen:
             seen.add(key)
-            specs.append(DatasetSpec(repo_id=dataset, subset=subset))
+            specs.append(DatasetSpec(repo_id=dataset, subset=subset, revision=revision))
 
     for _, group in parsed.items():
         if isinstance(group, TaskGroup):
             for t in group.tasks:
-                add_spec(t.dataset, t.subset)
+                add_spec(t.dataset, t.subset, t.dataset_revision)
         else:
             for g in group.task_groups:
                 for t in g.tasks:
-                    add_spec(t.dataset, t.subset)
+                    add_spec(t.dataset, t.subset, t.dataset_revision)
 
     return specs
 
@@ -52,13 +52,14 @@ def check_dataset_exists(spec: DatasetSpec) -> tuple[bool | None, str]:
     label = f"{spec.repo_id}" + (f"/{spec.subset}" if spec.subset else "")
     api = HfApi()
 
-    info = api.dataset_info(spec.repo_id)
+    info = api.dataset_info(spec.repo_id, revision=spec.revision)
     if info is None:
         return False, f"Dataset repo '{spec.repo_id}' not found on HuggingFace"
 
     if spec.subset:
         try:
-            configs = get_dataset_config_names(spec.repo_id)
+            cfg_kwargs = {"revision": spec.revision} if spec.revision else {}
+            configs = get_dataset_config_names(spec.repo_id, **cfg_kwargs)
         except DatasetNotFoundError:
             if not info.gated:
                 raise
