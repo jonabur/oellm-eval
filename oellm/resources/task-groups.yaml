@@ -1087,7 +1087,98 @@ task_groups:
         n_shots: [0]
         dataset: evalplus/humanevalplus
 
+  faroese-base:
+    description: >-
+      Faroese base / CPT understanding, commonsense, and math suite
+      (lm-eval-harness): MultiBLiMP, Global PIQA (nonparallel & parallel),
+      SIB-200 7-shot native Faroese MCF, GSM-Symbolic 8-shot CoT, FoQA,
+      and FoSent.
+    suite: lm-eval-harness
+    metric: acc
+    tasks:
+      - task: multiblimp_fao
+        n_shots: [0]
+        dataset: jumelet/multiblimp
+        subset: fao
+      - task: global_piqa_nonparallel_cloze_fao_latn
+        metric: acc_bytes
+        n_shots: [0]
+        dataset: mrlbenchmarks/global-piqa-nonparallel
+        subset: fao_latn
+      - task: global_piqa_parallel_cloze_fao_latn
+        metric: acc_bytes
+        n_shots: [0]
+        dataset: mrlbenchmarks/global-piqa-parallel
+        subset: fao_latn
+      - task: sib200_fao_Latn_7shot_mcf
+        metric: acc
+        n_shots: [7]
+        dataset: Davlan/sib200
+        subset: fao_Latn
+      - task: gsm_symbolic_fao_orig_cot
+        metric: exact_match
+        n_shots: [8]
+        dataset: danish-foundation-models/multilingual-gsm-symbolic
+        subset: fao
+      - task: gsm_symbolic_fao_synth_cot
+        metric: exact_match
+        n_shots: [8]
+        dataset: danish-foundation-models/multilingual-gsm-symbolic
+        subset: fao
+      - task: foqa_fo
+        metric: f1
+        n_shots: [4]
+        dataset: alexandrainst/foqa
+      - task: fosent_fo
+        metric: mcc
+        n_shots: [5]
+        dataset: hafsteinn/faroese_sentiment_analysis
+
+  faroese-translation:
+    description: >-
+      Faroese <-> English translation suite (lm-eval-harness, 5-shot, corpus
+      chrF++): FLORES-200 devtest and BOUQuET sentence & paragraph test views.
+    suite: lm-eval-harness
+    metric: chrf++
+    n_shots: [5]
+    tasks:
+      - task: flores200_eng_Latn_fao_Latn
+        dataset: facebook/flores
+        subset: eng_Latn-fao_Latn
+      - task: flores200_fao_Latn_eng_Latn
+        dataset: facebook/flores
+        subset: fao_Latn-eng_Latn
+      - task: bouquet_en_fo_sentence
+        dataset: facebook/bouquet
+        subset: fao_Latn
+      - task: bouquet_en_fo_paragraph
+        dataset: facebook/bouquet
+        subset: fao_Latn
+      - task: bouquet_fo_en_sentence
+        dataset: facebook/bouquet
+        subset: fao_Latn
+      - task: bouquet_fo_en_paragraph
+        dataset: facebook/bouquet
+        subset: fao_Latn
+
+  faroese-bpb:
+    description: "Bits-per-byte on FLORES-200 Faroese devtest (0-shot, lower is better)."
+    suite: lm-eval-harness
+    metric: bits_per_byte
+    n_shots: [0]
+    tasks:
+      - task: flores_bpb_fao_Latn
+        dataset: facebook/flores
+        subset: fao_Latn
+
 super_groups:
+  faroese:
+    description: "Faroese base/CPT evaluation suite (understanding, math, translation, and BPB)."
+    task_groups:
+      - task: faroese-base
+      - task: faroese-translation
+      - task: faroese-bpb
+
   judgearena:
     description: "JudgeArena base tasks."
     task_groups:

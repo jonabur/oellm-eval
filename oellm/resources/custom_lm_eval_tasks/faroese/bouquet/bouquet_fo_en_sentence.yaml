@@ -1,0 +1,14 @@
+include: _bouquet_fao_base.yaml
+task: bouquet_fo_en_sentence
+process_docs: !function utils.process_sentence_docs
+doc_to_text: "Faroese: {{fo_text}}\nEnglish:"
+doc_to_decontamination_query: "{{fo_text}}"
+doc_to_target: "{{en_text}}"
+generation_kwargs:
+  until:
+    - "\n"
+    - "Faroese:"
+    - "English:"
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 256

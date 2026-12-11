@@ -1,0 +1,6 @@
+include: _sib200_fao_v2_base.yaml
+task: sib200_fao_Latn_7shot_mcf_p2
+tag:
+  - sib200_fao_7shot_v2
+  - sib200_fao_7shot_v2_mcf
+doc_to_text: "Her er ein tíðindagrein: {{text.strip()}}\nHvønn bólk hoyrir hon til: vísindi/tøkni, ferðavinna, politikkur, ítróttur, heilsa, undirhald ella landafrøði?\nBólkur:"

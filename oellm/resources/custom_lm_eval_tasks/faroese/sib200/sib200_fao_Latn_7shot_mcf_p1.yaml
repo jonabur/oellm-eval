@@ -1,0 +1,7 @@
+include: _sib200_fao_v2_base.yaml
+task: sib200_fao_Latn_7shot_mcf_p1
+tag:
+  - sib200_fao_7shot_v2
+  - sib200_fao_7shot_v2_mcf
+description: "Evnislisti: vísindi/tøkni, ferðavinna, politikkur, ítróttur, heilsa, undirhald, landafrøði. Vel tað evnið, sum hóskar best til tekstin.\n\n"
+doc_to_text: "Tekstur: {{text.strip()}}\nEvni:"

@@ -52,6 +52,7 @@ _LANG_ALIAS = {
     "sk": "slk_Latn",
     "sl": "slv_Latn",
     "is": "isl_Latn",
+    "fo": "fao_Latn",
     "nb": "nob_Latn",
     "no": "nob_Latn",
     "hr": "hrv_Latn",
@@ -75,6 +76,7 @@ _LANG_ALIAS = {
     "galician": "glg_Latn",
     "hindi": "hin_Deva",
     "icelandic": "isl_Latn",
+    "faroese": "fao_Latn",
     "indonesian": "ind_Latn",
     "irish": "gle_Latn",
     "japanese": "jpn_Jpan",
@@ -155,6 +157,7 @@ _LANG_ALIAS = {
     "tur": "tur_Latn",
     "ukr": "ukr_Cyrl",
     "isl": "isl_Latn",
+    "fao": "fao_Latn",
 }
 # Distinct individual-language codes folded into a macrolanguage code.
 _LANG_SPECIAL = {"ekk_Latn": "est_Latn"}  # global-piqa uses ekk (Standard Estonian)
@@ -201,6 +204,17 @@ def _resolve_task_languages(name: str, subset: str | None) -> list[str]:
     lang = _canonical_language(subset)
     if lang:
         return [lang]
+    # Paired FLORES subsets such as ``eng_Latn-fao_Latn`` or ``fao_Latn-eng_Latn``
+    if subset and "-" in subset:
+        parts = subset.split("-")
+        if len(parts) == 2 and all(_canonical_language(p) for p in parts):
+            langs = [
+                _canonical_language(p)
+                for p in parts
+                if _canonical_language(p) != "eng_Latn"
+            ]
+            if langs:
+                return [lang for lang in langs if lang]
     # lighteval-style ``benchmark:lang`` names (e.g. ``gpqa_diamond:fi``), whose
     # subset is an HF config name such as ``gpqa_diamond`` or ``default``.
     m = re.search(r":([a-z]{2,3})$", name)

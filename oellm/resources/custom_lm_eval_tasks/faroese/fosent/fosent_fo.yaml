@@ -1,0 +1,36 @@
+# Faroese news sentiment classification (FoSent, hafsteinn/faroese_sentiment_analysis).
+# Uses deterministic article-grouped splits and full-candidate log-likelihood
+# scoring over the three Faroese sentiment labels.
+task: fosent_fo
+tag:
+  - faroese_sentiment
+custom_dataset: !function utils.load_fosent
+output_type: multiple_choice
+training_split: train
+validation_split: validation
+test_split: test
+fewshot_split: train
+num_fewshot: 5
+should_decontaminate: true
+doc_to_decontamination_query: "{{text}}"
+description: "Niðanfyri eru skjøl og teirra kenslur, sum kunnu vera 'positivt', 'neutralt' ella 'negativt'.\n\n"
+doc_to_text: "Skjal: {{text.strip()}}\nKensla:"
+doc_to_choice:
+  - "positivt"
+  - "neutralt"
+  - "negativt"
+doc_to_target: "{{['positivt', 'neutralt', 'negativt'].index(label_fo)}}"
+process_results: !function utils.process_results
+metric_list:
+  - metric: mcc
+    aggregation: !function utils.mcc_agg
+    higher_is_better: true
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: macro_f1
+    aggregation: !function utils.macro_f1_agg
+    higher_is_better: true
+metadata:
+  version: 1.0
+  dataset_path: hafsteinn/faroese_sentiment_analysis

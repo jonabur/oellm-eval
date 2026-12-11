@@ -1,0 +1,33 @@
+# Native lm-eval FLORES-200 translation tasks for English <-> Faroese
+# (full 1,012 devtest pairs, 5 dev demonstrations, newline stop, corpus metrics).
+tag:
+  - flores200_fao
+dataset_path: facebook/flores
+test_split: devtest
+validation_split: dev
+fewshot_split: dev
+num_fewshot: 5
+should_decontaminate: true
+output_type: generate_until
+metric_list:
+  - metric: chrf++
+    aggregation: chrf++
+    higher_is_better: true
+  - metric: chrf
+    aggregation: chrf
+    higher_is_better: true
+  - metric: bleu
+    aggregation: bleu
+    higher_is_better: true
+  - metric: ter
+    aggregation: ter
+    higher_is_better: false
+generation_kwargs:
+  until:
+    - "\n"
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 256
+repeats: 1
+metadata:
+  version: 1.0

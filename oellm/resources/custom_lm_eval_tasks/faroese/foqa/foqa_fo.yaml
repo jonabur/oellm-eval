@@ -1,0 +1,38 @@
+# Faroese extractive reading comprehension (FoQA, alexandrainst/foqa).
+# Prompt removes EuroEval's contradictory 3-word ceiling (25% of gold answers
+# exceed 3 words) while keeping concise Faroese extraction framing.
+task: foqa_fo
+tag:
+  - faroese_qa
+dataset_path: alexandrainst/foqa
+output_type: generate_until
+training_split: train
+validation_split: val
+test_split: test
+fewshot_split: train
+num_fewshot: 4
+should_decontaminate: true
+doc_to_decontamination_query: "{{context}}"
+description: "Hetta eru tekstir saman við spurningum og svarum.\n\n"
+doc_to_text: "Tekstur: {{context.strip()}}\nSpurningur: {{question.strip()}}\nStutt svar:"
+doc_to_target: "{{answers['text'][0].strip()}}"
+generation_kwargs:
+  until:
+    - "\n"
+    - "Tekstur:"
+    - "</s>"
+    - "<|im_end|>"
+    - "<end_of_turn>"
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 64
+process_results: !function utils.process_results
+metric_list:
+  - metric: f1
+    aggregation: mean
+    higher_is_better: true
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

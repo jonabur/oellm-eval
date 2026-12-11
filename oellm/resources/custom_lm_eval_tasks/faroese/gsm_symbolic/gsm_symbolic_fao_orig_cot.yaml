@@ -1,0 +1,3 @@
+include: _gsm_symbolic_fao_cot_base.yaml
+task: gsm_symbolic_fao_orig_cot
+test_split: test_original

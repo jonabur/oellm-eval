@@ -1,0 +1,39 @@
+# Shared base configuration for Faroese SIB-200 7-shot v2 (native Faroese
+# prompts and labels, 5-prompt averaging, class-balanced 7-shot sampling).
+tag:
+  - sib200_fao_7shot_v2
+dataset_path: Davlan/sib200
+dataset_name: fao_Latn
+output_type: multiple_choice
+training_split: train
+validation_split: validation
+test_split: test
+fewshot_split: train
+num_fewshot: 7
+fewshot_config:
+  sampler: !function utils.BalancedSIB200Sampler
+should_decontaminate: true
+doc_to_decontamination_query: "{{text}}"
+doc_to_choice:
+  - "vísindi/tøkni"
+  - "ferðavinna"
+  - "politikkur"
+  - "ítróttur"
+  - "heilsa"
+  - "undirhald"
+  - "landafrøði"
+doc_to_target: "{{['science/technology', 'travel', 'politics', 'sports', 'health', 'entertainment', 'geography'].index(category)}}"
+process_results: !function utils.process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: macro_f1
+    aggregation: !function utils.macro_f1_agg
+    higher_is_better: true
+  - metric: weighted_f1
+    aggregation: !function utils.weighted_f1_agg
+    higher_is_better: true
+metadata:
+  version: 2.0
+  protocol: sib200-7shot-v2

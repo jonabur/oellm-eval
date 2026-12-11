@@ -1,0 +1,6 @@
+include: _sib200_fao_v2_base.yaml
+task: sib200_fao_Latn_7shot_mcf_p4
+tag:
+  - sib200_fao_7shot_v2
+  - sib200_fao_7shot_v2_mcf
+doc_to_text: "Flokka greinina í ein av hesum flokkum: vísindi/tøkni, ferðavinna, politikkur, ítróttur, heilsa, undirhald, landafrøði.\nGrein: {{text.strip()}}\nFlokkur:"

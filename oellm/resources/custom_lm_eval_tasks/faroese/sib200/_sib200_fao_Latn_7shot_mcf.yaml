@@ -1,0 +1,20 @@
+group: sib200_fao_Latn_7shot_mcf
+task:
+  - sib200_fao_Latn_7shot_mcf_p0
+  - sib200_fao_Latn_7shot_mcf_p1
+  - sib200_fao_Latn_7shot_mcf_p2
+  - sib200_fao_Latn_7shot_mcf_p3
+  - sib200_fao_Latn_7shot_mcf_p4
+aggregate_metric_list:
+  - metric: acc
+    aggregation: mean
+    weight_by_size: false
+  - metric: macro_f1
+    aggregation: mean
+    weight_by_size: false
+  - metric: weighted_f1
+    aggregation: mean
+    weight_by_size: false
+metadata:
+  version: 2.0
+  protocol: sib200-7shot-v2

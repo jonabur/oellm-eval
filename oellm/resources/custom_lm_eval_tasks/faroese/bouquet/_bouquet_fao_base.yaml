@@ -1,0 +1,24 @@
+# Shared base config for Faroese BOUQuET translation (dev 5-shot -> test).
+tag:
+  - bouquet_fao
+dataset_path: facebook/bouquet
+dataset_name: fao_Latn
+validation_split: dev
+fewshot_split: dev
+test_split: test
+num_fewshot: 5
+should_decontaminate: true
+output_type: generate_until
+metric_list:
+  - metric: chrf++
+    aggregation: chrf++
+    higher_is_better: true
+  - metric: chrf
+    aggregation: chrf
+    higher_is_better: true
+  - metric: bleu
+    aggregation: bleu
+    higher_is_better: true
+repeats: 1
+metadata:
+  version: 1.0

@@ -1,0 +1,6 @@
+include: _flores200_fao_base.yaml
+task: flores200_fao_Latn_eng_Latn
+dataset_name: fao_Latn-eng_Latn
+doc_to_text: "Faroese phrase: {{sentence_fao_Latn}}\nEnglish phrase:"
+doc_to_decontamination_query: "{{sentence_fao_Latn}}"
+doc_to_target: "{{sentence_eng_Latn}}"
